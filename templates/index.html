@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Placement Predictor AI</title>
+    <!-- Google Fonts: Plus Jakarta Sans for a clean, premium typeface -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-glow: radial-gradient(rgba(99, 102, 241, 0.15), rgba(99, 102, 241, 0));
+            --secondary-glow: radial-gradient(rgba(236, 72, 153, 0.12), rgba(236, 72, 153, 0));
+            --card-border: rgba(255, 255, 255, 0.08);
+            --card-bg: rgba(15, 23, 42, 0.65);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --accent: #d946ef;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b0f19;
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            position: relative;
+            padding: 40px 20px;
+        }
+
+        /* Animated glowing background shapes */
+        body::before, body::after {
+            content: '';
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+            opacity: 0.8;
+        }
+
+        body::before {
+            background: var(--primary-glow);
+            top: -10%;
+            left: -10%;
+            animation: float 20s ease-in-out infinite alternate;
+        }
+
+        body::after {
+            background: var(--secondary-glow);
+            bottom: -10%;
+            right: -10%;
+            animation: float 25s ease-in-out infinite alternate-reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(50px, 30px) scale(1.1); }
+        }
+
+        .dashboard-container {
+            width: 100%;
+            max-width: 580px;
+            z-index: 10;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            border-radius: 28px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 
+                        0 0 50px 0 rgba(99, 102, 241, 0.05);
+            padding: 40px;
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.25);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 40%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+            letter-spacing: -0.025em;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 24px;
+        }
+
+        .input-group {
+            background: rgba(30, 41, 59, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 16px;
+            padding: 16px 20px;
+            transition: border-color 0.25s, box-shadow 0.25s;
+        }
+
+        .input-group:focus-within {
+            border-color: rgba(99, 102, 241, 0.4);
+            box-shadow: 0 0 15px 0 rgba(99, 102, 241, 0.1);
+        }
+
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .input-label {
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: 0.01em;
+        }
+
+        .input-meta {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .control-row {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .slider-wrapper {
+            flex-grow: 1;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            transition: background 0.3s;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.15s, background-color 0.15s;
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+            background: #818cf8;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border: 0;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            transition: transform 0.15s, background-color 0.15s;
+        }
+
+        .slider::-moz-range-thumb:hover {
+            transform: scale(1.25);
+            background: #818cf8;
+        }
+
+        .number-input {
+            width: 72px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 600;
+            text-align: center;
+            padding: 6px;
+            outline: none;
+            transition: border-color 0.2s;
+            -moz-appearance: textfield;
+        }
+
+        .number-input::-webkit-outer-spin-button,
+        .number-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .number-input:focus {
+            border-color: var(--primary);
+        }
+
+        .submit-btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            border: none;
+            border-radius: 16px;
+            padding: 16px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+            width: 100%;
+            margin-top: 12px;
+            box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.4);
+            letter-spacing: 0.02em;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -10px rgba(99, 102, 241, 0.6);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        /* Result Styles */
+        .result-container {
+            margin-top: 30px;
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-placed {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(4, 120, 87, 0.15) 100%);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 10px 30px -10px rgba(16, 185, 129, 0.2);
+        }
+
+        .result-not-placed {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.12) 0%, rgba(185, 28, 28, 0.12) 100%);
+            border: 1px solid rgba(239, 68, 68, 0.25);
+            box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.15);
+        }
+
+        .result-icon {
+            font-size: 2.5rem;
+            margin-bottom: 12px;
+            display: inline-block;
+        }
+
+        .result-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+
+        .result-placed .result-title {
+            color: #34d399;
+        }
+
+        .result-not-placed .result-title {
+            color: #f87171;
+        }
+
+        .result-message {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        /* Responsive breakpoints */
+        @media (max-width: 480px) {
+            .card {
+                padding: 24px;
+                border-radius: 20px;
+            }
+            .header h1 {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="card">
+            <div class="header">
+                <h1>Predictive Placement AI</h1>
+                <p>Enter academic metrics to evaluate placement probabilities</p>
+            </div>
+            
+            <form action="/predict" method="post">
+                <div class="form-grid">
+                    <!-- IQ Group -->
+                    <div class="input-group">
+                        <div class="input-header">
+                            <label class="input-label" for="IQ">IQ Score</label>
+                            <span class="input-meta">Range: 30 - 150</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="slider-wrapper">
+                                <input type="range" min="30" max="150" value="100" class="slider" id="IQ_slider">
+                            </div>
+                            <input type="number" name="IQ" id="IQ_input" min="30" max="150" value="100" required class="number-input">
+                        </div>
+                    </div>
+
+                    <!-- CGPA Group -->
+                    <div class="input-group">
+                        <div class="input-header">
+                            <label class="input-label" for="CGPA">CGPA Score</label>
+                            <span class="input-meta">Scale: 0.0 - 10.0</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="slider-wrapper">
+                                <input type="range" min="0" max="10" step="0.01" value="7.50" class="slider" id="CGPA_slider">
+                            </div>
+                            <input type="number" name="CGPA" id="CGPA_input" min="0" max="10" step="0.01" value="7.50" required class="number-input">
+                        </div>
+                    </div>
+
+                    <!-- 10th Marks Group -->
+                    <div class="input-group">
+                        <div class="input-header">
+                            <label class="input-label" for="10th_Marks">10th Grade Marks</label>
+                            <span class="input-meta">Percentage: 0 - 100%</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="slider-wrapper">
+                                <input type="range" min="0" max="100" step="0.1" value="80.0" class="slider" id="10th_Marks_slider">
+                            </div>
+                            <input type="number" name="10th_Marks" id="10th_Marks_input" min="0" max="100" step="0.1" value="80.0" required class="number-input">
+                        </div>
+                    </div>
+
+                    <!-- 12th Marks Group -->
+                    <div class="input-group">
+                        <div class="input-header">
+                            <label class="input-label" for="12th_Marks">12th Grade Marks</label>
+                            <span class="input-meta">Percentage: 0 - 100%</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="slider-wrapper">
+                                <input type="range" min="0" max="100" step="0.1" value="80.0" class="slider" id="12th_Marks_slider">
+                            </div>
+                            <input type="number" name="12th_Marks" id="12th_Marks_input" min="0" max="100" step="0.1" value="80.0" required class="number-input">
+                        </div>
+                    </div>
+
+                    <!-- Communication Skills Group -->
+                    <div class="input-group">
+                        <div class="input-header">
+                            <label class="input-label" for="Communication_Skills">Communication Skills</label>
+                            <span class="input-meta">Score: 0.0 - 10.0</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="slider-wrapper">
+                                <input type="range" min="0" max="10" step="0.1" value="7.0" class="slider" id="Communication_Skills_slider">
+                            </div>
+                            <input type="number" name="Communication_Skills" id="Communication_Skills_input" min="0" max="10" step="0.1" value="7.0" required class="number-input">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Run Predictor Model</button>
+                </div>
+            </form>
+
+            {% if prediction_text %}
+                {% if 'Placed' in prediction_text and 'Not' not in prediction_text %}
+                <div class="result-container result-placed">
+                    <span class="result-icon">🎓</span>
+                    <div class="result-title">Placed Predict</div>
+                    <div class="result-message">Fantastic! The machine learning model projects a high likelihood of successful campus placement. Keep up the high standard!</div>
+                </div>
+                {% elif 'Not Placed' in prediction_text %}
+                <div class="result-container result-not-placed">
+                    <span class="result-icon">💡</span>
+                    <div class="result-title">Not Placed Predict</div>
+                    <div class="result-message">The model projects that placement is unlikely with these current metrics. Enhancing CGPA or communication skills can significantly improve chances.</div>
+                </div>
+                {% else %}
+                <div class="result-container" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div class="result-title" style="color: var(--text-primary);">Notice</div>
+                    <div class="result-message">{{ prediction_text }}</div>
+                </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Setup synchronization between sliders and number inputs
+        const configs = [
+            { slider: 'IQ_slider', input: 'IQ_input' },
+            { slider: 'CGPA_slider', input: 'CGPA_input' },
+            { slider: '10th_Marks_slider', input: '10th_Marks_input' },
+            { slider: '12th_Marks_slider', input: '12th_Marks_input' },
+            { slider: 'Communication_Skills_slider', input: 'Communication_Skills_input' }
+        ];
+
+        configs.forEach(pair => {
+            const sliderEl = document.getElementById(pair.slider);
+            const inputEl = document.getElementById(pair.input);
+
+            if (sliderEl && inputEl) {
+                // Keep the layout values synced on changes
+                sliderEl.addEventListener('input', (e) => {
+                    inputEl.value = e.target.value;
+                });
+
+                inputEl.addEventListener('input', (e) => {
+                    const val = parseFloat(e.target.value);
+                    if (!isNaN(val)) {
+                        sliderEl.value = val;
+                    }
+                });
+
+                // Read URL query parameters to pre-fill the form on redirect/submit
+                const urlParams = new URLSearchParams(window.location.search);
+                const paramName = pair.input.replace('_input', '');
+                if (urlParams.has(paramName)) {
+                    inputEl.value = urlParams.get(paramName);
+                    sliderEl.value = urlParams.get(paramName);
+                }
+            }
+        });
+
+        // Also extract form data from recent post if possible to preserve form state
+        // Let's store form state in local storage upon form submit so it is remembered after reload
+        document.querySelector('form').addEventListener('submit', () => {
+            configs.forEach(pair => {
+                const inputEl = document.getElementById(pair.input);
+                if (inputEl) {
+                    localStorage.setItem(pair.input, inputEl.value);
+                }
+            });
+        });
+
+        // Restore values from local storage if available
+        window.addEventListener('load', () => {
+            // Only restore if a prediction was just rendered (so user sees their inputs)
+            const resultRendered = document.querySelector('.result-container') !== null;
+            if (resultRendered) {
+                configs.forEach(pair => {
+                    const savedVal = localStorage.getItem(pair.input);
+                    const inputEl = document.getElementById(pair.input);
+                    const sliderEl = document.getElementById(pair.slider);
+                    if (savedVal && inputEl && sliderEl) {
+                        inputEl.value = savedVal;
+                        sliderEl.value = savedVal;
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

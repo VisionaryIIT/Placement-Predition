@@ -1,0 +1,4 @@
+myenviron
+.venv/
+.env
+__pycache__/
