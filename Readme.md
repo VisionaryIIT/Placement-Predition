@@ -20,3 +20,7 @@ The prediction model is deployed using a **Flask web application**, providing a 
 - Flask (for web app)  
 - Scikit-learn (for ML model)  
 - HTML, CSS (for front-end)
+
+
+Deployed Link
+https://placement-predition.onrender.com/
